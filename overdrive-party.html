@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Overdrive Party</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--sky1:#eaf7ff;--sky2:#b9e0f4;--blue:#1b8ee6;--orange:#f08a00;--ink:#0b3a5c;--card:#ffffffb8;--dark:#303238;--cyan:#12c8e6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--sky1:#17303f;--sky2:#0d1d29;--ink:#e3f4ff;--card:#ffffff1f}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;height:100%;font:700 16px system-ui,sans-serif;color:var(--ink);background:linear-gradient(var(--sky1),var(--sky2));overflow:hidden}
+section{display:none;height:100%;padding:14px;flex-direction:column;gap:12px;overflow:auto}
+section.on{display:flex}
+h1{margin:6px 0 0;font:italic 900 40px system-ui;letter-spacing:1px;color:var(--blue);text-align:center;text-shadow:0 3px 0 #fff8}
+h2{margin:0;font:italic 800 22px system-ui;text-transform:uppercase}
+.sub{text-align:center;opacity:.7;font-weight:600}
+button{font:inherit;border:0;border-radius:10px;padding:14px 18px;color:#fff;background:var(--blue);box-shadow:0 4px 0 #0d5fa3;text-transform:uppercase;cursor:pointer}
+button.or{background:var(--orange);box-shadow:0 4px 0 #a85d00}
+button.sm{padding:8px 12px;font-size:13px}
+button:disabled{opacity:.45}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.card{background:var(--card);border:2px solid #fff8;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid #fff;padding:0;box-shadow:0 2px 0 #0004}
+.badge{padding:3px 8px;border-radius:8px;background:#0b3a5c22;font-size:13px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.car{border-top:6px solid var(--c);text-align:center}
+#drive{background:var(--dark);color:#fff;padding:10px;gap:0}
+.dr{flex:1;display:grid;grid-template-columns:96px 1fr 1fr;gap:10px;min-height:0}
+.gas{display:flex;justify-content:center;align-items:center;background:#0003;border-radius:14px}
+#gas{-webkit-appearance:slider-vertical;appearance:slider-vertical;writing-mode:vertical-lr;direction:rtl;width:70px;height:92%;accent-color:#f06b3a}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.ring{width:min(42vw,200px);aspect-ratio:1;border-radius:50%;border:10px solid var(--cyan);outline:4px solid #e5533d;outline-offset:6px;background:#1b1c20;display:flex;flex-direction:column;align-items:center;justify-content:center;font-style:italic;text-transform:uppercase;text-align:center}
+.ring b{font-size:34px;line-height:1}.ring small{font-size:15px;opacity:.9}
+.lanes{display:flex;gap:14px}.lanes button{font-size:22px;padding:12px 26px;background:#e5533d;box-shadow:0 4px 0 #8f2514}
+.list{display:flex;flex-direction:column;gap:8px;justify-content:center}
+.pl{display:flex;align-items:center;gap:8px;padding:8px;border-radius:10px;background:#e5533d55;border-left:8px solid var(--c)}
+.pl.me{background:#12c8e655;outline:2px solid #fff}
+.ov{position:fixed;inset:0;background:#000b;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:9;color:#fff;text-align:center;font-size:20px}
+.ov.on{display:flex}.ov .big{font:italic 900 72px system-ui}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#b3261e;color:#fff;border-radius:10px;padding:10px;display:none;z-index:20}
+</style></head><body>
+
+<section id="home" class="on">
+<h1>OVERDRIVE<br>PARTY</h1>
+<p class="sub">Eigene Steuerung für deine Rennautos, direkt im Browser</p>
+<div style="flex:1"></div>
+<button class="or" onclick="show('setup')">Spiel starten</button>
+<button onclick="show('garage')">Garage</button>
+<p class="sub" id="support"></p>
+</section>
+
+<section id="garage">
+<div class="row"><button class="sm" onclick="show('home')">&lt;&lt;</button><h2>Garage</h2></div>
+<div id="carlist" class="row" style="flex-direction:column;align-items:stretch"></div>
+<button class="or" id="addbtn" onclick="addCar()">Auto verbinden</button>
+<label class="row"><input type="checkbox" id="swap" onchange="swapLR=this.checked"> Links und Rechts vertauschen</label>
+<p class="sub">Tipp: Auto vom Ladegerät nehmen und kurz antippen, damit es aktiv ist. Die Original-App muss geschlossen sein.</p>
+</section>
+
+<section id="setup">
+<div class="row"><button class="sm" onclick="show('home')">&lt;&lt;</button><h2>Rennen</h2></div>
+<div class="card"><div class="row" style="justify-content:space-between"><span>Runden</span>
+<span class="row"><button class="sm" onclick="setLaps(-1)">-</button><b id="laps" style="font-size:24px">5</b><button class="sm" onclick="setLaps(1)">+</button></span></div></div>
+<div id="vs" class="vs"></div>
+<div style="flex:1"></div>
+<button class="or" id="go" onclick="startRace()">Weiter</button>
+</section>
+
+<section id="drive">
+<div class="dr">
+<div class="gas"><input id="gas" type="range" min="0" max="100" value="0" oninput="gasIn(this.value)"></div>
+<div class="mid"><div class="ring"><b id="place">1.</b><small id="lapinfo"></small></div>
+<div class="lanes"><button onclick="lane(-1)">&#9664;</button><button onclick="lane(1)">&#9654;</button></div></div>
+<div class="list" id="plist"></div>
+</div>
+<button class="sm" style="margin-top:8px;background:#555;box-shadow:none" onclick="stopAll();show('home')">Beenden</button>
+</section>
+
+<div class="ov" id="ovc"><div class="big" id="cd">3</div></div>
+<div class="ov" id="ovi"><div>Runde geschafft! Wähle ein Item:</div>
+<button class="or" onclick="item('boost')">Boost (ich schneller)</button><button onclick="item('brake')">Bremse (alle anderen langsamer)</button></div>
+<div class="ov" id="ovw"><div class="big" style="font-size:44px" id="win"></div><button class="or" onclick="hide('ovw');show('setup')">Nochmal</button></div>
+<div id="toast"></div>
+
+<script>
+const SVC='be15beef-6186-407e-8381-0bd89c4d8df4',RD='be15bee0-6186-407e-8381-0bd89c4d8df4',WR='be15bee1-6186-407e-8381-0bd89c4d8df4';
+const COLS=[[30,136,255],[255,138,0],[46,204,113],[229,57,53],[170,80,255],[255,230,0]];
+const LANES=[-60,-30,0,30,60];
+let cars=[],nLaps=5,race=null,sel=0,swapLR=false;
+const $=id=>document.getElementById(id);
+const hex=c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');
+const f32=v=>{const d=new DataView(new ArrayBuffer(4));d.setFloat32(0,v,true);return[...new Uint8Array(d.buffer)]};
+const i16=v=>[v&255,(v>>8)&255];
+const M={sdk:()=>[3,144,1,1],ver:()=>[1,24],bat:()=>[1,26],
+ speed:(s,a,v4)=>v4?[7,36,...i16(s),...i16(a),1,1]:[6,36,...i16(s),...i16(a),1],
+ lane:(o,id)=>[11,37,...i16(300),...i16(1000),...f32(o),0,id&255],
+ off:o=>[5,44,...f32(o)],
+ light:(r,g,b)=>{const k=v=>Math.round(v/255*14);return[17,51,3,0,0,k(r),k(r),0,3,0,k(g),k(g),0,2,0,k(b),k(b),0]}};
+
+function show(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='garage')renderGarage();if(id==='setup')renderSetup()}
+function hide(id){$(id).classList.remove('on')}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',4500)}
+if(!navigator.bluetooth)$('support').textContent='Dieser Browser kennt kein Web Bluetooth. Bitte Chrome auf Android oder am PC nutzen.';
+
+function send(c,a){const u=new Uint8Array(a);c.q=c.q.then(()=>c.wr.writeValueWithoutResponse(u).catch(()=>c.wr.writeValue(u))).catch(()=>{});return c.q}
+function setSpeed(c,s){c.speed=Math.max(0,Math.min(1000,Math.round(s)));send(c,M.speed(c.speed,1200,c.v4))}
+function setLight(c){send(c,M.light(...c.color))}
+function setLane(c,l){c.lane=Math.max(0,Math.min(4,l));send(c,M.lane(LANES[c.lane]*(swapLR?-1:1),++c.lid))}
+
+async function addCar(){
+  if(cars.length>=4)return;
+  try{
+    const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SVC]});
+    if(cars.some(c=>c.d.id===d.id))return toast('Dieses Auto ist schon verbunden.');
+    const n=cars.length;
+    const c={d,color:COLS[n],name:d.name||('Auto '+(n+1)),q:Promise.resolve(),v4:false,speed:0,lane:2,lid:0,ai:n>0,gas:0,lap:0,piece:-1,t:0,mod:0,bat:null,off:false};
+    d.addEventListener('gattserverdisconnected',()=>{c.off=true;renderGarage()});
+    let s=null,err=null;
+    for(let i=1;i<=3&&!s;i++){
+      try{toast('Verbinde mit '+c.name+' (Versuch '+i+'/3) ...');const srv=await d.gatt.connect();s=await srv.getPrimaryService(SVC)}
+      catch(e){err=e;try{d.gatt.disconnect()}catch(_){}await new Promise(r=>setTimeout(r,800))}
+    }
+    if(!s)throw new Error('Verbindung fehlgeschlagen: '+(err&&err.message)+'. Auto kurz vom Ladegerät nehmen, antippen, Original-App schließen.');
+    $('toast').style.display='none';
+    c.rd=await s.getCharacteristic(RD);c.wr=await s.getCharacteristic(WR);
+    await c.rd.startNotifications();
+    c.rd.addEventListener('characteristicvaluechanged',e=>onMsg(c,new Uint8Array(e.target.value.buffer)));
+    cars.push(c);
+    await send(c,M.sdk());send(c,M.ver());send(c,M.bat());setLight(c);send(c,M.off(0));
+    renderGarage();
+  }catch(e){if(e.name!=='NotFoundError')toast('Fehler: '+e.message)}
+}
+function onMsg(c,m){
+  const id=m[1];
+  if(id===25){const v=m[2]|m[3]<<8;c.v4=(v===12385||v===12386)}
+  else if(id===27){c.bat=(m[2]|m[3]<<8)/1000;renderGarage()}
+  else if(id===39){const p=m[3];if(p===33&&c.piece!==33)lapDone(c);c.piece=p}
+}
+
+function renderGarage(){
+  $('carlist').innerHTML=cars.map((c,i)=>`<div class="card" style="border-left:8px solid ${hex(c.color)}">
+  <div class="row" style="justify-content:space-between"><span>${c.name}</span><span class="badge">${c.off?'getrennt':(c.bat?c.bat.toFixed(2)+' V':'verbunden')}${c.v4?' · V4':''}</span></div>
+  <div class="row">${COLS.map((k,j)=>`<button class="sw" style="background:${hex(k)}" onclick="color(${i},${j})"></button>`).join('')}</div>
+  <div class="row"><button class="sm" onclick="cars[${i}].ai=!cars[${i}].ai;renderGarage()">${c.ai?'KI':'Mensch'}</button>
+  <button class="sm" onclick="testDrive(${i})">Testfahrt</button></div></div>`).join('');
+  $('addbtn').disabled=cars.length>=4;$('addbtn').textContent=cars.length>=4?'Maximal 4 Autos':'Auto verbinden';
+}
+function color(i,j){cars[i].color=COLS[j];setLight(cars[i]);renderGarage()}
+function testDrive(i){const c=cars[i];setSpeed(c,300);setTimeout(()=>setSpeed(c,0),2000)}
+
+function setLaps(d){nLaps=Math.max(1,Math.min(20,nLaps+d));$('laps').textContent=nLaps}
+function renderSetup(){
+  $('vs').innerHTML=cars.length?cars.map(c=>`<div class="card car" style="--c:${hex(c.color)}"><span>${c.name}</span><span class="badge">${c.ai?'KI':'Mensch'}</span></div>`).join(''):'<p class="sub" style="grid-column:1/3">Noch kein Auto verbunden. Gehe in die Garage.</p>';
+  $('go').disabled=!cars.some(c=>!c.off)||!cars.some(c=>!c.ai);
+}
+
+function startRace(){
+  cars=cars.filter(c=>!c.off);
+  cars.forEach(c=>{c.lap=0;c.t=0;c.mod=0;c.gas=0;c.aiBase=420+Math.random()*90;setSpeed(c,0);setLane(c,2)});
+  race={on:false,fin:false};sel=cars.findIndex(c=>!c.ai);$('gas').value=0;
+  show('drive');renderDrive();
+  let n=3;$('cd').textContent=n;$('ovc').classList.add('on');
+  const iv=setInterval(()=>{n--;if(n>0)$('cd').textContent=n;else if(n===0)$('cd').textContent='LOS!';else{clearInterval(iv);hide('ovc');race.on=true;cars.forEach(apply);aiLoop()}},1000);
+}
+function eff(c){const base=c.ai?c.aiBase:c.gas*9;return base+c.mod}
+function apply(c){if(race&&race.on&&!race.fin)setSpeed(c,eff(c));else if(race&&race.fin)setSpeed(c,0)}
+let sendT=0;
+function gasIn(v){const c=cars[sel];if(!c)return;c.gas=+v;const t=Date.now();if(race&&race.on&&t-sendT>120){sendT=t;apply(c)}}
+function lane(d){const c=cars[sel];if(c&&race&&race.on)setLane(c,c.lane+d)}
+function aiLoop(){if(!race||!race.on||race.fin)return;cars.filter(c=>c.ai).forEach(c=>{if(Math.random()<.4)setLane(c,Math.floor(Math.random()*5))});setTimeout(aiLoop,3500)}
+
+function ranking(){return[...cars].sort((a,b)=>b.lap-a.lap||a.t-b.t)}
+function lapDone(c){
+  if(!race||!race.on||race.fin)return;
+  c.lap++;c.t=performance.now();
+  if(c.lap>=nLaps)return finish(c);
+  if(c===cars[sel]&&!c.ai)$('ovi').classList.add('on');
+  else if(c.ai&&Math.random()<.5)useItem(c,Math.random()<.5?'boost':'brake');
+  renderDrive();
+}
+function item(t){hide('ovi');useItem(cars[sel],t)}
+function useItem(c,t){
+  const targets=t==='boost'?[c]:cars.filter(o=>o!==c);
+  targets.forEach(o=>{o.mod=t==='boost'?250:-300;apply(o);setTimeout(()=>{o.mod=0;apply(o)},3000)});
+}
+function finish(c){race.fin=true;stopAll();$('ovi').classList.remove('on');$('win').textContent=c.name+' gewinnt!';$('ovw').classList.add('on')}
+function stopAll(){if(race)race.on=false;cars.forEach(c=>setSpeed(c,0))}
+function renderDrive(){
+  const r=ranking(),me=cars[sel];
+  if(me){$('place').textContent=(r.indexOf(me)+1)+'.';$('lapinfo').textContent='Runde '+Math.min(me.lap+1,nLaps)+' / '+nLaps}
+  $('plist').innerHTML=r.map(c=>`<div class="pl ${c===me?'me':''}" style="--c:${hex(c.color)}" onclick="pick(${cars.indexOf(c)})">${c.name}<span style="margin-left:auto">${c.lap}</span></div>`).join('');
+}
+function pick(i){if(!cars[i].ai){sel=i;$('gas').value=cars[i].gas;renderDrive()}}
+setInterval(()=>{if(race)renderDrive()},1000);
+
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&race&&race.on){stopAll();race.paused=true}
+  else if(!document.hidden&&race&&race.paused&&!race.fin){race.paused=false;race.on=true;cars.forEach(apply);aiLoop();toast('Weiter geht es')}});
+</script></body></html>
